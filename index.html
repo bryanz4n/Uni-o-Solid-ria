@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>União Solidária - Plataforma de ONGs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            height: 10px;
+            width: 10px;
+            background-color: #ef4444;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+
+        .selected-value {
+            border-color: #2563eb !important;
+            background-color: #eff6ff !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass-card shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="showTab('home')">
+                    <i class="fas fa-hand-holding-heart text-blue-600 text-2xl"></i>
+                    <span class="font-bold text-xl tracking-tight text-blue-900">UniãoSolidária</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <button onclick="showTab('home')" class="hover:text-blue-600 font-medium transition" data-i18n="nav-home">Início</button>
+                    <button onclick="showTab('donate')" class="hover:text-blue-600 font-medium transition" data-i18n="nav-donate">Doar</button>
+                    <button onclick="showTab('register')" class="hover:text-blue-600 font-medium transition" data-i18n="nav-register">Registrar ONG</button>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <!-- Language Selector -->
+                    <select id="langSelector" onchange="changeLanguage(this.value)" class="bg-transparent border-none text-sm font-medium focus:ring-0 cursor-pointer">
+                        <option value="pt">PT-BR</option>
+                        <option value="en">EN-US</option>
+                    </select>
+
+                    <!-- Notifications -->
+                    <div class="relative cursor-pointer" onclick="toggleNotifications()">
+                        <i class="fas fa-bell text-gray-600 text-xl"></i>
+                        <span class="notification-dot" id="notif-dot"></span>
+                        
+                        <!-- Notifications Dropdown -->
+                        <div id="notif-dropdown" class="hidden absolute right-0 mt-3 w-72 bg-white rounded-xl shadow-xl border p-4">
+                            <h4 class="font-bold border-b pb-2 mb-2" data-i18n="notif-title">Notificações</h4>
+                            <div class="space-y-3" id="notif-list">
+                                <div class="flex gap-3 text-sm p-2 hover:bg-gray-50 rounded-lg">
+                                    <div class="w-2 h-2 bg-yellow-400 rounded-full mt-1.5 flex-shrink-0"></div>
+                                    <div>
+                                        <p class="font-semibold" data-i18n="notif-1-status">Status: Em Análise</p>
+                                        <p class="text-xs text-gray-500" data-i18n="notif-1-desc">Seu registro está sendo revisado por nossa equipe.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT: HOME -->
+    <main id="tab-home" class="tab-content active">
+        <!-- Hero Section -->
+        <section class="relative h-[500px] flex items-center justify-center overflow-hidden">
+            <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" alt="Crianças" class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-black/60"></div>
+            <div class="relative z-10 text-center text-white px-4 max-w-3xl">
+                <h1 class="text-4xl md:text-6xl font-bold mb-6" data-i18n="hero-title">Transforme vidas com um pequeno gesto.</h1>
+                <p class="text-lg md:text-xl mb-8 opacity-90" data-i18n="hero-subtitle">Conectamos quem quer ajudar com instituições que precisam de suporte imediato.</p>
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="showTab('donate')" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-full font-bold transition flex items-center gap-2">
+                        <i class="fas fa-heart"></i> <span data-i18n="btn-donate">Quero Doar</span>
+                    </button>
+                    <button onclick="showTab('help')" class="bg-white hover:bg-gray-100 text-blue-900 px-8 py-3 rounded-full font-bold transition flex items-center gap-2">
+                        <i class="fas fa-hands-helping"></i> <span data-i18n="btn-help">Pedir Ajuda</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="py-16 px-4 bg-white">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+                    <div class="stat-card p-8 rounded-2xl bg-blue-50 border border-blue-100 text-center">
+                        <div class="text-blue-600 text-4xl mb-4"><i class="fas fa-coins"></i></div>
+                        <h3 class="text-3xl font-bold text-gray-900 mb-2">R$ <span id="stat-donated">452.900</span></h3>
+                        <p class="text-gray-600 uppercase text-sm font-semibold" data-i18n="stat-label-1">Total Doado</p>
+                    </div>
+                    <div class="stat-card p-8 rounded-2xl bg-green-50 border border-green-100 text-center">
+                        <div class="text-green-600 text-4xl mb-4"><i class="fas fa-university"></i></div>
+                        <h3 class="text-3xl font-bold text-gray-900 mb-2" id="stat-onqs">128</h3>
+                        <p class="text-gray-600 uppercase text-sm font-semibold" data-i18n="stat-label-2">ONGs Registradas</p>
+                    </div>
+                    <div class="stat-card p-8 rounded-2xl bg-purple-50 border border-purple-100 text-center">
+                        <div class="text-purple-600 text-4xl mb-4"><i class="fas fa-users"></i></div>
+                        <h3 class="text-3xl font-bold text-gray-900 mb-2">12.450</h3>
+                        <p class="text-gray-600 uppercase text-sm font-semibold" data-i18n="stat-label-3">Vidas Impactadas</p>
+                    </div>
+                </div>
+
+                <!-- Goal Progress -->
+                <div class="max-w-3xl mx-auto bg-gray-100 p-8 rounded-2xl">
+                    <div class="flex justify-between items-end mb-4">
+                        <div>
+                            <h4 class="font-bold text-xl" data-i18n="goal-title">Meta do Mês: Educação</h4>
+                            <p class="text-sm text-gray-500" data-i18n="goal-desc">Arrecadação para materiais escolares</p>
+                        </div>
+                        <span class="text-2xl font-bold text-blue-600">75%</span>
+                    </div>
+                    <div class="w-full bg-gray-300 rounded-full h-4 overflow-hidden">
+                        <div class="bg-blue-600 h-full w-[75%] transition-all duration-1000"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gallery with Explanations -->
+        <section class="py-16 bg-gray-50 overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold mb-4" data-i18n="gallery-title">Onde sua doação chega</h2>
+                    <p class="text-gray-600" data-i18n="gallery-subtitle">Transparência e impacto real na ponta.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <!-- Item 1 -->
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full">
+                        <img src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=600&q=80" alt="Alimentação" class="w-full h-48 object-cover">
+                        <div class="p-5 flex-grow">
+                            <h3 class="font-bold text-lg mb-2 text-blue-600" data-i18n="img-label-1">Combate à Fome</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" data-i18n="img-desc-1">Sua doação garante cestas básicas e refeições nutritivas para famílias em situação de vulnerabilidade extrema em todo o país.</p>
+                        </div>
+                    </div>
+                    <!-- Item 2 -->
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full">
+                        <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80" alt="Saúde" class="w-full h-48 object-cover">
+                        <div class="p-5 flex-grow">
+                            <h3 class="font-bold text-lg mb-2 text-green-600" data-i18n="img-label-2">Saúde Comunitária</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" data-i18n="img-desc-2">Viabilizamos remédios, atendimentos psicológicos e exames preventivos em comunidades onde o acesso à saúde básica é limitado.</p>
+                        </div>
+                    </div>
+                    <!-- Item 3 -->
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full">
+                        <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=600&q=80" alt="Educação" class="w-full h-48 object-cover">
+                        <div class="p-5 flex-grow">
+                            <h3 class="font-bold text-lg mb-2 text-purple-600" data-i18n="img-label-3">Educação Infantil</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" data-i18n="img-desc-3">Apoiamos reforço escolar, compra de materiais didáticos e inclusão digital para crianças que sonham com um futuro melhor através do estudo.</p>
+                        </div>
+                    </div>
+                    <!-- Item 4 -->
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full">
+                        <img src="https://images.unsplash.com/photo-1532629345422-7515f3d16bb6?auto=format&fit=crop&w=600&q=80" alt="Abrigo" class="w-full h-48 object-cover">
+                        <div class="p-5 flex-grow">
+                            <h3 class="font-bold text-lg mb-2 text-orange-600" data-i18n="img-label-4">Abrigos Seguros</h3>
+                            <p class="text-gray-600 text-sm leading-relaxed" data-i18n="img-desc-4">Manutenção de casas de acolhimento para idosos e animais resgatados, garantindo conforto, dignidade e proteção 24 horas por dia.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- TAB: DONATE -->
+    <main id="tab-donate" class="tab-content py-20 px-4">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold mb-8 text-center" data-i18n="donate-title">Escolha como ajudar</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div onclick="selectValue(30, this)" class="donation-option p-6 border-2 border-blue-100 rounded-2xl hover:border-blue-500 cursor-pointer transition">
+                    <h3 class="font-bold text-xl mb-2">R$ 30</h3>
+                    <p class="text-gray-600 text-sm" data-i18n="donate-opt-1">Garante refeição diária para uma criança.</p>
+                </div>
+                <div onclick="selectValue(100, this)" class="donation-option p-6 border-2 border-blue-100 rounded-2xl hover:border-blue-500 cursor-pointer transition relative">
+                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-[10px] px-3 py-1 rounded-full uppercase font-bold" data-i18n="most-common">Mais Comum</span>
+                    <h3 class="font-bold text-xl mb-2">R$ 100</h3>
+                    <p class="text-gray-600 text-sm" data-i18n="donate-opt-2">Ajuda com kit escolar e uniforme.</p>
+                </div>
+                <div class="p-6 border-2 border-blue-100 rounded-2xl transition">
+                    <h3 class="font-bold text-xl mb-2" data-i18n="other-value">Outro Valor</h3>
+                    <input type="number" id="custom-donation" placeholder="R$ 0,00" class="w-full mt-2 border rounded-lg p-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+            </div>
+            <button onclick="handleDonation()" class="w-full mt-8 bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition" data-i18n="btn-confirm-donate">Confirmar Doação</button>
+        </div>
+    </main>
+
+    <!-- TAB: HELP -->
+    <main id="tab-help" class="tab-content py-20 px-4">
+        <div class="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-lg border">
+            <h2 class="text-3xl font-bold mb-6 text-center text-blue-900" data-i18n="help-title">Precisa de suporte?</h2>
+            <form id="help-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1" data-i18n="form-name">Nome Completo</label>
+                    <input type="text" required class="w-full border rounded-lg p-3">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1" data-i18n="form-needs">Do que você precisa?</label>
+                    <select class="w-full border rounded-lg p-3">
+                        <option data-i18n="opt-food">Alimentos</option>
+                        <option data-i18n="opt-health">Saúde / Remédios</option>
+                        <option data-i18n="opt-shelter">Abrigo</option>
+                        <option data-i18n="opt-other">Outros</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1" data-i18n="form-desc">Conte-nos brevemente sua situação</label>
+                    <textarea required class="w-full border rounded-lg p-3 h-32"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-blue-900 text-white py-4 rounded-xl font-bold hover:bg-blue-800 transition" data-i18n="btn-send-request">Enviar Pedido</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- TAB: REGISTER -->
+    <main id="tab-register" class="tab-content py-20 px-4">
+        <div class="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-lg border border-blue-100">
+            <h2 class="text-3xl font-bold mb-6 text-center text-blue-900" data-i18n="reg-title">Cadastre sua ONG</h2>
+            <p class="text-gray-500 text-center mb-8" data-i18n="reg-subtitle">Junte-se à nossa rede e amplie seu impacto social.</p>
+            <form id="reg-form" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1" data-i18n="ong-name">Nome da Instituição</label>
+                        <input type="text" required class="w-full border rounded-lg p-3">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1" data-i18n="ong-doc">CNPJ / Registro</label>
+                        <input type="text" required class="w-full border rounded-lg p-3" placeholder="00.000.000/0000-00">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1" data-i18n="ong-email">E-mail de Contato</label>
+                    <input type="email" required class="w-full border rounded-lg p-3">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1" data-i18n="ong-type">Área de Atuação</label>
+                    <select class="w-full border rounded-lg p-3">
+                        <option data-i18n="opt-edu">Educação</option>
+                        <option data-i18n="opt-env">Meio Ambiente</option>
+                        <option data-i18n="opt-health-2">Saúde</option>
+                        <option data-i18n="opt-rights">Direitos Humanos</option>
+                    </select>
+                </div>
+                <div class="p-4 bg-yellow-50 rounded-lg text-sm text-yellow-800">
+                    <i class="fas fa-info-circle mr-2"></i> <span data-i18n="reg-info">Após o envio, nossa equipe analisará os documentos em até 48 horas.</span>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 transition" data-i18n="btn-register-ong">Solicitar Registro</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-12 px-4 mt-20">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8 text-center md:text-left">
+            <div>
+                <div class="flex items-center gap-2 justify-center md:justify-start text-white mb-4">
+                    <i class="fas fa-hand-holding-heart text-2xl"></i>
+                    <span class="font-bold text-xl">UniãoSolidária</span>
+                </div>
+                <p class="max-w-sm" data-i18n="footer-desc">Fazendo o bem sem olhar a quem. A maior plataforma de conexão solidária do país.</p>
+            </div>
+            <p class="text-sm">© 2024 UniãoSolidária. <span data-i18n="rights">Todos os direitos reservados.</span></p>
+        </div>
+    </footer>
+
+    <!-- Simple Custom Modal for Feedback -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center">
+            <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fas fa-check"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-2" id="modal-title">Sucesso!</h3>
+            <p class="text-gray-600 mb-6" id="modal-message">Sua solicitação foi enviada com êxito.</p>
+            <button onclick="closeModal()" class="w-full bg-blue-600 text-white py-2 rounded-lg font-bold">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Translations ---
+        const translations = {
+            pt: {
+                "nav-home": "Início",
+                "nav-donate": "Doar",
+                "nav-register": "Registrar ONG",
+                "hero-title": "Transforme vidas com um pequeno gesto.",
+                "hero-subtitle": "Conectamos quem quer ajudar com instituições que precisam de suporte imediato.",
+                "btn-donate": "Quero Doar",
+                "btn-help": "Pedir Ajuda",
+                "gallery-title": "Onde sua doação chega",
+                "donate-title": "Escolha como ajudar",
+                "help-title": "Precisa de suporte?",
+                "reg-title": "Cadastre sua ONG",
+                "footer-desc": "Fazendo o bem sem olhar a quem. A maior plataforma de conexão solidária do país."
+                // ... more added dynamically for space
+            },
+            en: {
+                "nav-home": "Home",
+                "nav-donate": "Donate",
+                "nav-register": "Register NGO",
+                "hero-title": "Transform lives with a small gesture.",
+                "hero-subtitle": "We connect those who want to help with institutions in immediate need.",
+                "btn-donate": "I want to Donate",
+                "btn-help": "Request Help",
+                "gallery-title": "Where your donation goes",
+                "donate-title": "Choose how to help",
+                "help-title": "Need support?",
+                "reg-title": "Register your NGO",
+                "footer-desc": "Doing good without looking at whom. The largest solidarity connection platform in the country."
+            }
+        };
+
+        let selectedDonationValue = null;
+
+        // --- Navigation Logic ---
+        function showTab(tabId) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Show requested tab
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            // Scroll to top
+            window.scrollTo(0, 0);
+            
+            // Close mobile menu or notifications if open
+            document.getElementById('notif-dropdown').classList.add('hidden');
+        }
+
+        // --- Donation Logic ---
+        function selectValue(val, element) {
+            selectedDonationValue = val;
+            document.querySelectorAll('.donation-option').forEach(opt => {
+                opt.classList.remove('selected-value');
+            });
+            element.classList.add('selected-value');
+            document.getElementById('custom-donation').value = '';
+        }
+
+        function handleDonation() {
+            const customVal = document.getElementById('custom-donation').value;
+            const finalVal = customVal || selectedDonationValue;
+
+            if (!finalVal) {
+                alert("Por favor, escolha ou digite um valor.");
+                return;
+            }
+
+            showModal("Doação Recebida!", `Obrigado por doar R$ ${finalVal}! Seu gesto fará a diferença.`);
+        }
+
+        // --- Notifications ---
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notif-dropdown');
+            dropdown.classList.toggle('hidden');
+            document.getElementById('notif-dot').style.display = 'none';
+        }
+
+        // --- Modals ---
+        function showModal(title, message) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('feedback-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+            showTab('home');
+        }
+
+        // --- Form Handlers ---
+        document.getElementById('help-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showModal("Pedido Enviado", "Recebemos sua solicitação. Nossa rede de parceiros entrará em contato em breve.");
+            this.reset();
+        });
+
+        document.getElementById('reg-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            showModal("Registro Solicitado", "Documentação recebida! Verificaremos os dados e retornaremos via e-mail em até 48h.");
+            this.reset();
+        });
+
+        // --- Internationalization ---
+        function changeLanguage(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerText = translations[lang][key];
+                }
+            });
+            document.documentElement.lang = lang === 'en' ? 'en' : 'pt-br';
+        }
+
+        // Initialize values
+        window.onload = () => {
+            console.log("App Inicializado");
+        };
+    </script>
+</body>
+</html>
